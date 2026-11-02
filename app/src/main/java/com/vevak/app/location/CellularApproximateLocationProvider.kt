@@ -21,6 +21,9 @@ import androidx.core.content.ContextCompat
 import com.vevak.app.BuildConfig
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -72,6 +75,7 @@ internal class CellularApproximateLocationProvider(context: Context) {
 
         // Recheck the user's system choice immediately before transmitting any radio identity.
         if (!enabled(location)) return@withContext null
+        currentCoroutineContext().ensureActive()
         request(tower)
     }
 
@@ -145,6 +149,8 @@ internal class CellularApproximateLocationProvider(context: Context) {
                 requestMethod = "POST"
                 connectTimeout = 6_000
                 readTimeout = 6_000
+                // Radio identifiers must only be sent to the explicitly disclosed endpoint.
+                instanceFollowRedirects = false
                 doOutput = true
                 useCaches = false
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
@@ -157,7 +163,7 @@ internal class CellularApproximateLocationProvider(context: Context) {
             connection.setFixedLengthStreamingMode(payload.size)
             connection.outputStream.use { it.write(payload) }
             if (connection.responseCode !in 200..299) return null
-            val body = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+            val body = JSONObject(connection.inputStream.use { readBoundedLocationResponse(it) })
             // Never label an IP/network fallback as a cellular estimate.
             if (body.optString("fallback").isNotBlank()) return null
             val position = body.optJSONObject("location") ?: return null
@@ -170,6 +176,8 @@ internal class CellularApproximateLocationProvider(context: Context) {
             VeVakLocationSnapshot(lat, lon,
                 radius.coerceAtMost(Float.MAX_VALUE.toDouble()).toFloat(),
                 LocationSource.CellularApproximation, 0L, false)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             null
         } finally {
