@@ -1,0 +1,34 @@
+name: VeVak Android video
+on:
+  push:
+    branches: [demo/android-video-dec11]
+    paths: [.github/workflows/demo-video.yml]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - run: |
+          curl -fLsS https://github.com/jasmin-abernathy/vevak/releases/download/beta/VeVak-beta.apk -o /tmp/vevak.apk
+          sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: |
+            adb install /tmp/vevak.apk
+            adb shell screenrecord --time-limit 45 /sdcard/VeVak.mp4 >/tmp/record.log 2>&1 &
+            sleep 2
+            adb shell monkey -p $(adb shell pm list packages | sed -n '/vevak/s/package://p' | tr -d '\r' | head -1) 1
+            sleep 4
+            adb shell uiautomator dump /sdcard/ui.xml
+            adb shell cat /sdcard/ui.xml
+            for i in 1 2 3 4; do adb shell input swipe 500 1450 500 600 650; sleep 2; done
+            sleep 34
+            adb pull /sdcard/VeVak.mp4 VeVak.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VeVak-Android
+          path: VeVak.mp4
