@@ -45,15 +45,11 @@ Google Play review decision; do not misclassify VeVak as a default SMS handler.
 
 ## Background location declaration
 
-Declare one feature only: **periodic refresh of one last location for later authorised safety
-requests**. It is off by default, enabled from the Safety screen, and preceded by a prominent
-disclosure explaining that VeVak may access location while closed. Each point replaces the previous
-one; there is no route, position history, telemetry, advertising or VeVak server upload. The feature
-provides physical-safety value when Android cannot obtain a fresh point at SMS-receipt time.
+> Updated for the current 0.3.15 setup; the release identity and other version-specific steps above are historical 0.3.13 instructions.
 
-Record a short review video showing: Safety → enable one-slot refresh → prominent disclosure →
-accept → Android's `Always allow` setting → disable again. The public privacy policy and the in-app
-link must be live before submission.
+Declare one feature only: **periodic refresh of one last location for later authorised safety requests**. The recommended 30-minute refresh preference is preselected in fresh onboarding and can be unchecked. It does not grant Android background-location access. The user is informed of the off-screen refresh and must separately choose whether to grant the Android permission; the user may continue without it and SMS replies remain available. With no such permission and no separately enabled network/IP estimate, the scheduler is suspended. Each point replaces the previous one; there is no route, position history, telemetry, advertising or VeVak server upload. The feature provides physical-safety value when Android cannot obtain a fresh point at SMS-receipt time.
+
+Use review footage from the actual submission build: show the preselected preference in onboarding, the explanation, the separate Android permission decision and the ability to decline or disable the setting. If the setting is enabled later from Safety, show the prominent disclosure and Android's `Always allow` setting. The public privacy policy and the in-app link must be live before submission. Do not claim the app preference is off by default or that an emulator validates Google Play approval.
 
 ## Data safety answers
 
