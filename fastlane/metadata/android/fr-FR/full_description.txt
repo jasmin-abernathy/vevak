@@ -9,7 +9,7 @@ Le contrôle reste sur votre téléphone :
 La phrase-clé peut figurer dans un SMS plus long. VeVak vérifie toujours le numéro autorisé et les limites anti-suivi.
 
 Fonctions facultatives :
-• rafraîchissement ponctuel d’une seule dernière position (localisation en arrière-plan autorisée séparément) ;
+• rafraîchissement ponctuel d’une seule dernière position (réglage recommandé précoché et désactivable ; localisation en arrière-plan autorisée séparément dans Android, sans obligation pour les réponses SMS) ;
 • reconnaissance locale d’un lieu de confiance ;
 • estimation de zone par IP via beaconDB, désactivée par défaut : le service reçoit alors votre adresse IP publique ;
 • partage manuel confirmé sur le téléphone ;
