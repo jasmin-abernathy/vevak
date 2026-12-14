@@ -12,3 +12,9 @@ The previous signed AAB was made from `main` at version 0.3.14/code 17, before P
 6. Install the Google Play-delivered app (not just a FOSS debug APK), verify the current icon setup and emergency behavior, and check the versionCode. The carrier SMS attempt may still take longer due to platform/location operations; no app-imposed four-second wait should remain.
 
 The workflow builds an AAB but never uploads it to Google Play automatically. It is not a store release or an APK handoff.
+
+## Background-location declaration and video (current behavior)
+
+The recommended single-slot refresh preference is **preselected in a fresh setup**, at a target interval of 30 minutes. The owner can uncheck it during onboarding or disable it in Safety. This preference does not grant Android background-location access: Android asks for a separate decision, which the owner can refuse while completing setup and using ordinary SMS replies. The scheduler requires completed onboarding, an active contact authorisation, and either explicitly granted Android background-location access or the separately enabled network/IP estimate (off by default). Each new point replaces the previous one; no route or position history is stored. Restart-after-boot is recommended by default when refresh is enabled and independently adjustable.
+
+The declaration and review video must reflect the actual build: show the recommended prechecked option, the explanation, separate Android permission request, refusal/disable path and actual feature behavior. Do not say that the preference is off by default. A developer-emulator recording can show the screens but does not prove Play Protect approval, real carrier SMS delivery or background timing.
