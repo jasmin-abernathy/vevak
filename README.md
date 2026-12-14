@@ -40,11 +40,11 @@ Chaque coordonnée conserve son ancienneté. Une estimation réseau reste explic
 
 ### Mémoire périodique optionnelle, sans trajet
 
-L'utilisateur peut activer un rafraîchissement best-effort de **la seule dernière position** : 15, 30 ou 60 minutes, avec 30 minutes par défaut.
+Lors d'une première configuration, l'option recommandée `Essayer de garder une dernière position récente` est **précochée** : elle prévoit un rafraîchissement best-effort de **la seule dernière position**, avec une fréquence cible de 30 minutes (15, 30 ou 60 minutes au choix). L'utilisateur peut la décocher pendant l'assistant ou la désactiver ensuite dans Sécurité.
 
 Chaque nouveau point remplace le précédent. VeVak ne conserve aucun trajet, historique ou breadcrumb. Android/Doze peut retarder les tentatives.
 
-VeVak ne demande jamais la localisation en arrière-plan pour son fonctionnement SMS normal. Cette autorisation Android devient facultative uniquement si le propriétaire active la mise à jour périodique d'un seul point. VeVak n'utilise ni service de localisation permanent, ni alarme répétitive exacte, ni boucle WorkManager périodique. Une option distincte peut reprogrammer la mémoire après le redémarrage du téléphone.
+La préférence précochée ne vaut pas autorisation Android : l'accès à la localisation en arrière-plan est demandé séparément et doit être explicitement accordé dans Android. Il n'est pas nécessaire au fonctionnement SMS normal ; l'utilisateur peut terminer l'assistant sans cet accès. Le rafraîchissement ne démarre qu'après configuration terminée, avec une autorisation de contact active et soit l'accès Android hors écran, soit l'estimation réseau/IP activée séparément (désactivée par défaut). Sans ces conditions, le planificateur reste suspendu. VeVak n'utilise ni service de localisation permanent, ni alarme répétitive exacte, ni boucle WorkManager périodique. La reprise après redémarrage est recommandée par défaut lorsque le rafraîchissement est activé et peut être désactivée dans Sécurité.
 
 ### Notifications : demandes silencieuses, retour d'urgence facultatif
 
@@ -141,7 +141,7 @@ VeVak is an open-source Android application for limited, explicitly authorised l
 - A configured phrase may appear inside a longer SMS; matching remains case-insensitive and typography-normalised.
 - Normal requests, manual sharing and local emergency use the same canonical resolver: Android location → trusted place → opt-in network/IP estimate → latest remembered coordinate → unavailable.
 - Automatic SMS replies remain notification-free. `POST_NOTIFICATIONS` exists only for the owner's optional temporary emergency-feedback notification; refusing it never blocks SMS replies or emergency dispatch.
-- The owner may opt into a single-slot last-position refresh target of 15/30/60 minutes (30 by default), with optional re-scheduling after boot. Optional background-location access is requested only for this off-screen refresh; it is never required for SMS replies. There is no route/history.
+- Fresh setup preselects the recommended single-slot last-position refresh (30 minutes by default; 15/30/60-minute targets). The owner can uncheck it during setup or turn it off in Safety. This preference does not grant Android background-location access: that separate permission requires explicit approval and can be refused without blocking SMS replies. The scheduler runs only after setup is complete, while a contact authorisation is active and Android background access or the separately enabled network/IP estimate is available. Restart-after-boot is recommended by default when refresh is enabled and can be turned off. There is no route/history.
 - Optional additional settings are protected by a local password. The password itself is never stored; only a salted PBKDF2 verifier remains in app-private storage. Once configured, it is also required before configuration export, restore or reset.
 - Protection is targeted at a selected trusted contact while keeping that contact's existing phrase. The protected path only uses the pre-recorded fallback and never consults real location, trusted Wi-Fi or network approximation. It is disabled by default and is never auto-suggested after SMS activity.
 - Emergency recipients are selected locally in advance. A generic pinned home-screen shortcut and optional Quick Settings tile request emergency SMS immediately; cancellation is possible only before the receiver claims it. There is no guaranteed grace period, and Android may delay dispatch. Delivery is never claimed.
