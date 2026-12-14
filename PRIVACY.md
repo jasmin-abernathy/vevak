@@ -36,13 +36,13 @@ Chaque point conserve son heure d'acquisition afin que l'ancienneté puisse êtr
 
 ## Rafraîchissement périodique optionnel
 
-L'utilisateur peut activer `Essayer de garder une dernière position récente` avec une fréquence cible de 15, 30 ou 60 minutes (30 minutes par défaut).
+Lors d'une nouvelle configuration, VeVak présente `Essayer de garder une dernière position récente` comme un réglage recommandé, **précoché par défaut**. La fréquence cible est de 30 minutes, modifiable à 15, 30 ou 60 minutes. L'utilisateur peut décocher cette option pendant l'assistant ou la désactiver ensuite dans Sécurité.
 
-Cette fonction remplace toujours un seul point local : elle ne crée aucun historique. Elle programme un prochain passage ponctuel à la fois et n'utilise ni WorkManager périodique, ni alarme répétitive exacte, ni service de localisation permanent. Pour acquérir un nouveau point Android lorsque VeVak n'est pas affiché, Android impose une autorisation distincte de localisation en arrière-plan. VeVak ne la demande que lorsque le propriétaire choisit cette fonction. Sans elle, le rafraîchissement peut encore renouveler la zone réseau/IP si cette autre option a été activée ; sinon le planificateur reste suspendu au lieu d'afficher un faux état actif. Android et Doze peuvent malgré tout retarder ou espacer une tentative.
+Cette fonction remplace toujours un seul point local : elle ne crée aucun historique. Elle programme un prochain passage ponctuel à la fois et n'utilise ni WorkManager périodique, ni alarme répétitive exacte, ni service de localisation permanent. Pour acquérir un nouveau point Android lorsque VeVak n'est pas affiché, Android impose une autorisation distincte de localisation en arrière-plan. La préférence précochée n'accorde pas cette autorisation : le propriétaire doit l'accepter explicitement dans Android, et peut la refuser ou continuer sans. L'accès hors écran n'est jamais nécessaire pour les réponses SMS ordinaires. Le planificateur ne démarre qu'après la fin de la configuration et en présence d'une autorisation de contact active. Sans accès Android hors écran, il peut uniquement renouveler la zone réseau/IP si cette autre option a été activée séparément (elle est désactivée par défaut) ; sinon il reste suspendu. Android et Doze peuvent malgré tout retarder ou espacer une tentative.
 
 À chaque passage, VeVak vérifie que l'option est toujours active et qu'au moins un contact dispose encore d'une autorisation active. L'estimation réseau/IP n'est utilisée que si elle a été activée séparément.
 
-Une option distincte permet de reprogrammer ce fonctionnement après le redémarrage du téléphone. Elle n'ouvre pas l'interface et ne crée pas de notification permanente.
+Une option distincte, recommandée par défaut lorsque le rafraîchissement est activé, permet de reprogrammer ce fonctionnement après le redémarrage du téléphone ; le propriétaire peut la désactiver. Elle n'ouvre pas l'interface et ne crée pas de notification permanente.
 
 ## Estimation réseau facultative
 
