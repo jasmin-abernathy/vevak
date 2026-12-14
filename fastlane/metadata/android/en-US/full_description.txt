@@ -9,7 +9,7 @@ You stay in control on your own phone:
 The phrase may occur inside an ordinary, longer SMS. VeVak still checks the sender, active permission and anti-tracking limits.
 
 Optional features include:
-• best-effort refresh of a single remembered location (separate opt-in for background location);
+• best-effort refresh of a single remembered location (recommended setting preselected and switchable off; Android background location requires separate permission and is not required for SMS replies);
 • locally recognised trusted place;
 • coarse IP-based area estimate via beaconDB, off by default: this reveals your public IP to that service;
 • locally confirmed manual sharing;
