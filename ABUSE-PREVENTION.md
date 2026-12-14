@@ -16,7 +16,7 @@ No application can prove that consent was freely given. VeVak therefore combines
 4. **Immediate local revocation per contact.** One contact can be stopped without deleting VeVak or affecting another contact.
 5. **Hard anti-tracking limits remain global.** Automatic replies are separated by at least 15 minutes and capped at four replies per 24-hour window for the entire device. Adding contacts never multiplies this cap.
 6. **No route/history.** VeVak may keep one latest coordinate for resilience, but it does not retain a sequence of positions, journeys or breadcrumbs.
-7. **No continuous background tracking.** Background-location access is optional, requested only for the owner's single-slot refresh setting, and never required for incoming SMS replies. Disabling the setting cancels its next alarm.
+7. **No continuous background tracking.** Fresh setup preselects the recommended single-slot refresh setting, which the owner can uncheck. Android background-location access remains optional and separately granted through Android; it is never required for incoming SMS replies. Disabling the setting cancels its next alarm.
 8. **No remote sensors.** Remote photo, microphone/audio capture and similar surveillance capabilities are out of scope.
 9. **Minimal local audit.** At most 20 recent request outcomes are kept, without coordinates, SMS bodies, contact numbers, Wi-Fi identifiers or request phrases.
 10. **No secret leakage in diagnostics.** Phone numbers, phrases, Wi-Fi identifiers, coordinates and whether a request used the protection fallback are excluded from redacted diagnostics.
@@ -56,11 +56,12 @@ Normal SMS requests, manual sharing and local emergency use one canonical resolu
 
 The implementation may retain a separate last-real/local slot for bounded internal purposes, but manual sharing must not silently diverge into an older last-real-only policy. The user-facing resolver contract remains shared.
 
-The owner may opt in to a best-effort refresh target of 15, 30 or 60 minutes. This feature must remain a **single-slot memory**, not a movement history.
+Fresh setup preselects a recommended best-effort refresh target of 30 minutes (15, 30 or 60 minutes are available). The owner can turn this setting off during setup or in Safety; the preference never grants background-location permission. This feature must remain a **single-slot memory**, not a movement history.
 
 Implementation constraints:
 
-- background-location access is optional and dedicated to this user-enabled feature;
+- background-location access is optional, explicitly granted in Android and dedicated to this user-controlled feature;
+- the scheduler requires completed onboarding, at least one active contact authorisation, and either separately granted Android background-location access or separately enabled network/IP estimation;
 - no exact/repeating alarm loop;
 - no periodic WorkManager loop;
 - no foreground location service kept alive merely to force a cadence;
@@ -68,7 +69,7 @@ Implementation constraints:
 - every attempt rechecks that the option is enabled and an active contact authorisation still exists;
 - network/IP estimation is only allowed if the owner separately opted into it.
 
-An optional boot setting may re-schedule the next attempt after the phone restarts. It does not open VeVak or create a permanent notification.
+A boot setting, recommended by default when refresh is enabled and independently disableable, may re-schedule the next attempt after the phone restarts. It does not open VeVak or create a permanent notification.
 
 ## Manual outgoing position share
 
