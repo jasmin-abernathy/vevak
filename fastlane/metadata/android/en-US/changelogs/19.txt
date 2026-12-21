@@ -1,0 +1,1 @@
+Optional UnifiedPush channel: QR pairing, encrypted single-position sharing, SMS/secure/fallback selection and signed receipt. Beta requiring two-device validation.

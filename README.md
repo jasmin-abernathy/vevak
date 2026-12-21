@@ -156,3 +156,9 @@ The canonical `foss` flavor contains no Google Play Services; the optional `play
 See [`PRIVACY.md`](PRIVACY.md), [`ABUSE-PREVENTION.md`](ABUSE-PREVENTION.md), [`docs/final-hardening-0.3.11.md`](docs/final-hardening-0.3.11.md) and [`BUILDING.md`](BUILDING.md).
 
 **Status: beta / real-device validation still required before a stable public release.**
+
+## Expérimentation 0.4.0 — partage chiffré
+
+Canal UnifiedPush facultatif, désactivé par défaut, en cours de validation.
+Voir [le fonctionnement et la recette bloquante](docs/unifiedpush-beta.md).
+Le SMS reste indépendant d'Internet. Aucun suivi continu ni historique n'est ajouté.

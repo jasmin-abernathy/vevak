@@ -204,3 +204,14 @@ Before a stable public release, test at minimum:
 ## External review
 
 Code review and tests cannot fully model coercive control. Before positioning VeVak as a stable public safety product, the abuse-prevention model should be reviewed with people or organisations experienced in technology-facilitated intimate-partner abuse and stalkerware safety.
+
+## Canal cryptographique facultatif (bêta 0.4.0)
+
+UnifiedPush ne crée aucun droit supplémentaire : les autorisations finies,
+révocations, quota global et branche de protection ciblée sont communs avec les
+SMS. Le QR confirme une identité cryptographique locale, pas un consentement
+permanent. Aucun suivi continu ou historique n’est proposé. Un appairage expiré
+ou supprimé ne doit pas entraîner un repli vers des SMS en clair. Une nouvelle
+autorisation exige un nouvel appairage. La recette de sécurité figure dans
+[docs/unifiedpush-beta.md](docs/unifiedpush-beta.md). La diffusion publique
+reste bloquée jusqu'à validation des conditions réelles.

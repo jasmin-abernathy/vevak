@@ -1,0 +1,1 @@
+Canal UnifiedPush facultatif : appairage QR, partage ponctuel chiffré, choix SMS/chiffré/secours et accusé de réception signé. Bêta à valider sur deux appareils.

@@ -4,25 +4,24 @@
  */
 package com.vevak.app.emergency
 
-import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.telephony.SubscriptionManager
-import androidx.core.content.ContextCompat
 import com.vevak.app.data.EmergencyRecipientStore
 import com.vevak.app.data.VeVakSettingsRepository
 import com.vevak.app.location.VeVakPositionResolution
 import com.vevak.app.location.VeVakPositionResolver
 import com.vevak.app.sms.SmsReplyFormatter
-import com.vevak.app.sms.SmsReplySender
+import com.vevak.app.push.ShareRouter
+import com.vevak.app.push.ShareOutcome
 import com.vevak.app.system.BatteryReader
 import java.util.concurrent.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 
 /**
  * Explicit receiver used by the local emergency shortcut.
@@ -40,7 +39,7 @@ class EmergencyShareReceiver : BroadcastReceiver() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 if (!EmergencyShortcutArmController(appContext).consumeIfArmed(armId)) return@launch
-                EmergencyFeedback(appContext).result(armId, "Urgence prise en charge. Préparation du SMS ; annulation terminée.")
+                EmergencyFeedback(appContext).result(armId, "Urgence prise en charge. Préparation du message ; annulation terminée.")
                 val result = sendEmergency(appContext)
                 EmergencyFeedback(appContext).result(armId, result)
             } catch (cancelled: CancellationException) {
@@ -55,15 +54,7 @@ class EmergencyShareReceiver : BroadcastReceiver() {
     }
 
     private suspend fun sendEmergency(context: Context): String {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
-            return "Envoi non demandé : autorisation SMS absente. Vérifiez les permissions Android."
-        }
-
         val subscriptionId = SubscriptionManager.getDefaultSmsSubscriptionId().takeIf { it >= 0 }
-        if (subscriptionId == null) {
-            return "Envoi non demandé : aucune SIM SMS par défaut. Vérifiez les réglages Android."
-        }
-
         val settings = VeVakSettingsRepository(context).current()
         if (!settings.completedOnboarding) {
             return "Envoi non demandé : terminez l'assistant VeVak."
@@ -72,6 +63,11 @@ class EmergencyShareReceiver : BroadcastReceiver() {
         val recipients = EmergencyRecipientStore(context).recipients(settings)
         if (recipients.isEmpty()) {
             return "Envoi non demandé : aucun destinataire autorisé. Vérifiez Sécurité."
+        }
+
+        val router = ShareRouter(context)
+        if (recipients.none { router.canAttempt(it, subscriptionId) }) {
+            return "Aucun canal de livraison disponible. Vérifiez la SIM SMS ou les appairages chiffrés."
         }
 
         // Emergency uses the same canonical resolver as an authorised phrase-key request. This keeps
@@ -92,16 +88,14 @@ class EmergencyShareReceiver : BroadcastReceiver() {
             batteryLabel = batteryLabel
         )
 
-        val sender = SmsReplySender(context)
-        val accepted = recipients.count { contact ->
-            runCatching { sender.send(contact.phone, body, subscriptionId) }.isSuccess
+        val outcomes = kotlinx.coroutines.coroutineScope {
+            recipients.map { contact ->
+                async { router.send(contact, body, subscriptionId) }
+            }.map { it.await() }
         }
+        val accepted = outcomes.count { it == ShareOutcome.SMS_ACCEPTED || it == ShareOutcome.PUSH_ACCEPTED }
+        return "$accepted/" + recipients.size + " messages acceptés par Android ou le relais. Livraison non confirmée."
 
-        return if (accepted == recipients.size) {
-            "Demandes remises à Android. Livraison des SMS non confirmée."
-        } else {
-            "${accepted}/${recipients.size} demandes remises à Android. Certaines tentatives ont échoué ; livraison non confirmée."
-        }
     }
 
     companion object {
