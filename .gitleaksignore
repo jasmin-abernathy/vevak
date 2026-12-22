@@ -1,0 +1,4 @@
+# Public RFC 8291 Appendix A authentication-secret test vector (not a credential).
+# https://www.rfc-editor.org/rfc/rfc8291.html#appendix-A
+# Pin the exception to the reported commit, exact test file, rule and line.
+b0327222a568594ab5de421ea002038c4f27ba2a:app/src/test/java/com/vevak/app/push/WebPushCryptoTest.kt:generic-api-key:17
