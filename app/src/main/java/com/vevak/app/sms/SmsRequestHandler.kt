@@ -23,6 +23,8 @@ import com.vevak.app.model.VeVakSettings
 import com.vevak.app.security.IncomingRequestMode
 import com.vevak.app.security.RequestModeResolver
 import com.vevak.app.system.BatteryReader
+import com.vevak.app.push.PushStore
+import com.vevak.app.push.ShareChannel
 
 class SmsRequestHandler(private val context: Context) {
     private val settingsRepository = VeVakSettingsRepository(context)
@@ -48,22 +50,31 @@ class SmsRequestHandler(private val context: Context) {
             return
         }
 
+        if (PushStore(context).channel(contact) == ShareChannel.SECURE) return
+
         if (!hasPermission(Manifest.permission.SEND_SMS)) {
             auditRepository.append(now, RequestAuditOutcome.SendFailed)
             return
         }
 
-        sendReply(contact, incoming.sender ?: contact.phone, incoming.subscriptionId, settings, mode, now)
+        sendReply(contact, settings, mode, now) { body ->
+            val latest = settingsRepository.current().contactById(contact.id)
+            if (latest == null || !latest.hasActiveAuthorization() || latest.phone != contact.phone ||
+                latest.authorizationGrantedAtEpochMs != contact.authorizationGrantedAtEpochMs ||
+                PushStore(context).channel(latest) == ShareChannel.SECURE) false
+            else runCatching { replySender.send(incoming.sender ?: contact.phone, body, incoming.subscriptionId) }.isSuccess
+        }
     }
 
-    private suspend fun sendReply(
+    /** Both authenticated transports use this one quota and protection path. */
+    internal suspend fun sendReply(
         contact: TrustedContact,
-        recipient: String,
-        subscriptionId: Int?,
         settings: VeVakSettings,
         mode: IncomingRequestMode,
-        now: Long
+        now: Long,
+        send: suspend (String) -> Boolean
     ) {
+        if (!settings.completedOnboarding || !contact.hasActiveAuthorization(now)) return
 
         // Production keeps the non-negotiable anti-tracking floor. Debug builds intentionally
         // relax only the interval so a tester can repeat the same end-to-end SMS scenario quickly;
@@ -111,9 +122,7 @@ class SmsRequestHandler(private val context: Context) {
             )
         }
 
-        val sent = runCatching {
-            replySender.send(recipient, reply, subscriptionId)
-        }.isSuccess
+        val sent = send(reply)
 
         auditRepository.append(
             now,

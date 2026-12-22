@@ -111,3 +111,14 @@ Les SMS passent par le réseau et l'application de messagerie Android. VeVak uti
 La variante `foss` n'utilise pas Google Play Services. La variante `play` utilise le fournisseur de localisation Google, isolé dans sa flavor dédiée.
 
 Voir aussi [`ABUSE-PREVENTION.md`](ABUSE-PREVENTION.md) et [`docs/final-hardening-0.3.11.md`](docs/final-hardening-0.3.11.md).
+
+## Canal UnifiedPush facultatif (bêta 0.4.0)
+
+Désactivé par défaut. Si l’utilisateur choisit un distributeur et appaire un
+contact local, les demandes et réponses ponctuelles passent par un relais Web
+Push sous forme chiffrée et signée. Le relais peut observer des métadonnées,
+mais le contenu n’est pas destiné à être lisible par celui-ci. Les résultats
+reçus ne sont conservés qu’en mémoire vive. Pas de notification de position
+entrante, de suivi continu, d’historique, ni d’export des appairages. Le repli
+SMS n’est autorisé que par choix explicite du propriétaire ; un délai réseau
+ambigu ne déclenche pas d’envoi en clair. Cette bêta requiert des essais réels.

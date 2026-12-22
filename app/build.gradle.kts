@@ -31,8 +31,8 @@ android {
         applicationId = "com.vevak.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 18
-        versionName = "0.3.15"
+        versionCode = 19
+        versionName = "0.4.0-beta.1"
         buildConfigField("String", "SOURCE_REVISION", "\"${sourceRevision.get()}\"")
 
         vectorDrawables.useSupportLibrary = true
@@ -122,6 +122,10 @@ dependencies {
 
     "playImplementation"("com.google.android.gms:play-services-location:21.3.0")
 
+    implementation("org.unifiedpush.android:connector:3.3.3")
+    implementation("com.google.zxing:core:3.5.3")
+
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

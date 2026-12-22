@@ -34,7 +34,9 @@ import com.vevak.app.security.DuressPolicy
 import com.vevak.app.security.PrivateSettingsAccessRepository
 import com.vevak.app.sms.PhoneNumberMatcher
 import com.vevak.app.sms.SmsReplyFormatter
-import com.vevak.app.sms.SmsReplySender
+import com.vevak.app.push.ShareRouter
+import com.vevak.app.push.PushStore
+import org.unifiedpush.android.connector.UnifiedPush
 import com.vevak.app.system.BatteryReader
 import com.vevak.app.system.TrustedNetworkReader
 import java.util.UUID
@@ -85,7 +87,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val diagnosticsRepository = DiagnosticsRepository(application)
     private val locationRepository = VeVakLocationRepository(application)
     private val positionResolver = VeVakPositionResolver(application)
-    private val smsSender = SmsReplySender(application)
+    private val shareRouter = ShareRouter(application)
     private val batteryReader = BatteryReader(application)
     private val trustedNetworkReader = TrustedNetworkReader(application)
     private val phoneMatcher = PhoneNumberMatcher(application)
@@ -308,6 +310,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun revokeContact(contactId: String) {
         val settings = _state.value.settings
         val contact = settings.contactById(contactId) ?: return
+        PushStore(getApplication<Application>()).unpair(contact)
         persistSettings(
             settings.withUpdatedContact(contact.revoke()).copy(discreetModeUntilEpochMs = 0L),
             "Accès de ${contact.displayLabel()} coupé immédiatement."
@@ -332,6 +335,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (contactId == VeVakSettings.PRIMARY_CONTACT_ID) return
         val settings = _state.value.settings
         val contact = settings.contactById(contactId) ?: return
+        PushStore(getApplication<Application>()).forget(contact)
         persistSettings(settings.withoutContact(contactId), "${contact.displayLabel()} a été supprimé de VeVak.")
     }
 
@@ -341,10 +345,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         when {
             contact == null || contact.phone.isBlank() ->
                 _state.update { it.copy(message = "Choisissez d'abord un contact de confiance configuré.") }
-            ContextCompat.checkSelfPermission(app, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED ->
-                _state.update { it.copy(message = "Autorisez d'abord l'envoi de SMS.") }
-            defaultSmsSubscriptionId() == null ->
-                _state.update { it.copy(message = "Choisissez une SIM par défaut pour les SMS dans Android avant l'envoi. VeVak n'en choisit jamais une au hasard.") }
+            !shareRouter.canAttempt(contact, defaultSmsSubscriptionId()) ->
+                _state.update { it.copy(message = "Canal indisponible : vérifiez les permissions SMS, la SIM ou l’appairage chiffré.") }
             else -> _state.update {
                 it.copy(
                     manualShareConfirmationPending = true,
@@ -377,12 +379,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 _state.update { it.copy(manualShareConfirmationPending = false, manualShareTargetContactId = null, message = "Le contact sélectionné n'est plus configuré.") }
                 return
             }
-            ContextCompat.checkSelfPermission(app, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED -> {
-                _state.update { it.copy(manualShareConfirmationPending = false, manualShareTargetContactId = null, message = "Autorisation d'envoi de SMS absente.") }
-                return
-            }
-            subscriptionId == null -> {
-                _state.update { it.copy(manualShareConfirmationPending = false, manualShareTargetContactId = null, message = "Aucune SIM SMS par défaut n'est définie dans Android.") }
+            !shareRouter.canAttempt(contact, subscriptionId) -> {
+                _state.update { it.copy(manualShareConfirmationPending = false, manualShareTargetContactId = null, message = "Canal indisponible. Vérifiez les réglages du contact.") }
                 return
             }
         }
@@ -396,7 +394,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     it.copy(
                         manualShareLoading = false,
                         manualShareTargetContactId = null,
-                        message = "Aucune position ni lieu reconnu : aucun SMS n'a été envoyé."
+                        message = "Aucune position ni lieu reconnu : aucun message n'a été envoyé."
                     )
                 }
                 return@launch
@@ -407,7 +405,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 resolution,
                 batteryReader.label()
             )
-            val acceptedByAndroid = runCatching { smsSender.send(contact.phone, body, subscriptionId) }.isSuccess
+            val outcome = shareRouter.send(contact, body, subscriptionId)
             val sourceLabel = when (resolution) {
                 is VeVakPositionResolution.KnownPlace -> "Lieu ${resolution.label}"
                 is VeVakPositionResolution.Coordinates -> if (resolution.location.isApproximateNetworkEstimate()) {
@@ -421,11 +419,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 it.copy(
                     manualShareLoading = false,
                     manualShareTargetContactId = null,
-                    message = if (acceptedByAndroid) {
-                        "$sourceLabel transmis à Android pour envoi à ${contact.displayLabel()}. La livraison n'est pas garantie."
-                    } else {
-                        "Échec de l'envoi du SMS. Rien ne permet de confirmer sa livraison."
-                    }
+                    message = sourceLabel + " — " + outcome.label
                 )
             }
         }
@@ -481,6 +475,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             if (!authorizeConfigurationTransfer()) return@launch
             settingsRepository.reset()
+            PushStore(getApplication<Application>()).clear()
+            runCatching { UnifiedPush.unregister(getApplication<Application>()) }
             runtimeRepository.reset()
             auditRepository.clear()
             privateSettingsAccessRepository.clear()
@@ -581,6 +577,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 discreetModeUntilEpochMs = 0L
             )
             settingsRepository.save(safe)
+            PushStore(getApplication<Application>()).clear()
+            runCatching { UnifiedPush.unregister(getApplication<Application>()) }
             runtimeRepository.reset()
             _state.update {
                 it.copy(

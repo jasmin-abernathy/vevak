@@ -56,6 +56,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -620,6 +621,15 @@ private fun HomeTabContent(
     val trustedPlaceRecognized = state.settings.hasTrustedWifiConfiguration() && trustedNetworkReader.matches(state.settings)
 
     MonitoringHeroCard(state, active, context, trustedPlaceRecognized)
+    val pushRevision by com.vevak.app.push.PushStore.changes.collectAsState()
+    val pushResult by com.vevak.app.push.PushInbox.latest.collectAsState()
+    val pushEnabled = remember(pushRevision) { com.vevak.app.push.PushStore(context).enabled }
+    if (pushEnabled) {
+        OutlinedButton(onClick = { context.startActivity(Intent(context, com.vevak.app.push.SecureShareActivity::class.java)) },
+            modifier = Modifier.fillMaxWidth()) {
+            Text(if (pushResult != null) "Partage chiffré · résultat disponible" else "Partage chiffré · demander / consulter")
+        }
+    }
 
     if (!systemLocationEnabled(context)) {
         when {
@@ -667,7 +677,7 @@ private fun HomeTabContent(
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Envoyer votre dernière position connue à ${target.displayLabel()} ?", fontWeight = FontWeight.Bold)
-                    Text("VeVak peut demander une position ponctuelle, reconnaître Maison ou utiliser une position mémorisée. Une estimation réseau n'est utilisée que si vous l'avez activée et reste signalée comme approximative. La livraison du SMS n'est pas garantie.")
+                    Text("VeVak peut demander une position ponctuelle, reconnaître Maison ou utiliser une position mémorisée. Une estimation réseau n'est utilisée que si vous l'avez activée et reste signalée comme approximative. Le canal configuré pour ce contact sera utilisé ; la livraison n'est pas garantie.")
                     AdaptiveActions { actionModifier ->
                         OutlinedButton(onClick = vm::cancelManualPositionShare, modifier = actionModifier) { Text("Annuler") }
                         Button(onClick = vm::confirmManualPositionShare, modifier = actionModifier) { Text("Envoyer") }
@@ -1020,6 +1030,8 @@ private fun SettingsTabContent(
         onClick = { context.startActivity(Intent(context, SafetyCenterActivity::class.java)) },
         modifier = Modifier.fillMaxWidth()
     ) { Text("Sécurité, urgence et mémoire de position") }
+    OutlinedButton(onClick = { context.startActivity(Intent(context, com.vevak.app.push.SecureShareActivity::class.java)) },
+        modifier = Modifier.fillMaxWidth()) { Text("Partage chiffré · UnifiedPush (bêta)") }
 
     SectionToggle("Réponse et carte", responseOpen) { responseOpen = !responseOpen }
     if (responseOpen) {
