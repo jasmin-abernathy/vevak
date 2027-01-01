@@ -978,7 +978,7 @@ private fun PlacesTabContent(state: AppUiState, vm: AppViewModel) {
 
     SimpleInfo(
         "Comment VeVak répond à une phrase-clé",
-        "VeVak cherche d'abord un point Android récent s'il est accessible, puis un lieu de confiance reconnu, puis une estimation réseau fraîche si vous l'avez activée. À défaut, il renvoie la dernière coordonnée mémorisée quelle que soit sa source et indique toujours son ancienneté. Le partage manuel, les réponses SMS et l'urgence utilisent ces mêmes sources et cette même mémoire."
+        "VeVak cherche d'abord un point Android récent s'il est accessible, puis un lieu de confiance reconnu, puis une estimation par antenne si vous avez importé une base locale, puis une estimation réseau fraîche si vous l'avez activée. À défaut, il renvoie la dernière coordonnée mémorisée quelle que soit sa source et indique toujours son ancienneté. Le partage manuel, les réponses SMS et l'urgence utilisent ces mêmes sources et cette même mémoire."
     )
     state.message?.let { InlineMessage(it) }
 }
@@ -1034,6 +1034,7 @@ private fun SettingsTabContent(
             "Estimation réseau : facultative",
             "Désactivée par défaut. Si vous l'activez, VeVak peut contacter beaconDB lorsqu'aucune source Android ou lieu reconnu ne fournit une information plus utile. Le service voit alors votre adresse IP ; le SMS indique clairement qu'il s'agit d'une estimation et non d'un GPS."
         )
+        CellularLocationSettings()
         Text("Lien cartographique", fontWeight = FontWeight.SemiBold)
         MapProvider.entries.forEach { provider ->
             Row(verticalAlignment = Alignment.CenterVertically) {

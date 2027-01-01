@@ -111,3 +111,7 @@ Les SMS passent par le réseau et l'application de messagerie Android. VeVak uti
 La variante `foss` n'utilise pas Google Play Services. La variante `play` utilise le fournisseur de localisation Google, isolé dans sa flavor dédiée.
 
 Voir aussi [`ABUSE-PREVENTION.md`](ABUSE-PREVENTION.md) et [`docs/final-hardening-0.3.11.md`](docs/final-hardening-0.3.11.md).
+
+## Optional local cellular estimate
+
+Importing a country OpenCellID CSV/CSV.GZ in Settings explicitly activates a local reference database. The private no-backup directory holds public reference rows, never observed cell IDs or lookup logs. The serving-cell match happens only in memory using a recent registered observation; it sends no radio identifier or measurement over the network. A successful approximate coordinate may replace the existing last-position slot with its age and cellular source preserved. The protected-contact path remains separate. Deleting the dataset disables new lookups but does not erase the existing last-position memory. The explicit OpenStreetMap display opens an external service and discloses the estimated coordinates to it.

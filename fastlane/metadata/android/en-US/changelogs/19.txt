@@ -1,0 +1,1 @@
+Optional offline OpenCellID country dataset import, serving-cell lookup and OpenStreetMap view. Cellular estimates are explicitly approximate and available to the shared SMS resolver.

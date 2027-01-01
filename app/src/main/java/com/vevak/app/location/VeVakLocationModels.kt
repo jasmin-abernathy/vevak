@@ -16,6 +16,7 @@ enum class LocationSource(val label: String) {
     AndroidCurrent("Android / actuelle"),
     AndroidLastKnown("Android / cache"),
     VeVakRemembered("VeVak / dernière position mémorisée"),
+    CellularApproximation("Cellule / estimation OpenCellID"),
     NetworkApproximation("Réseau / estimation IP"),
     SafetyFallback("Repli de sécurité")
 }
@@ -60,7 +61,7 @@ data class VeVakLocationSnapshot(
     } ?: "inconnue"
 
     fun isFresh(maxAgeMillis: Long): Boolean = ageMillis <= maxAgeMillis
-    fun isApproximateNetworkEstimate(): Boolean = source == LocationSource.NetworkApproximation
+    fun isApproximateNetworkEstimate(): Boolean = source == LocationSource.NetworkApproximation || source == LocationSource.CellularApproximation
 }
 
 fun Location.toVeVakSnapshot(source: LocationSource): VeVakLocationSnapshot {

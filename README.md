@@ -32,11 +32,20 @@ Pour une demande normale et autorisée, un partage manuel ou une urgence locale,
 
 1. une position Android récente/actuelle si Android peut en fournir une ;
 2. un lieu de confiance reconnu comme `Maison` ;
-3. une estimation réseau/IP fraîche uniquement si l'utilisateur l'a activée ;
-4. la dernière coordonnée mémorisée issue d'une source légitime, quel que soit son âge ;
-5. `position indisponible` seulement si aucune source exploitable n'a jamais fourni d'information.
+3. une estimation cellulaire hors ligne si une base OpenCellID locale a été importée et si Android fournit une cellule active récente ;
+4. une estimation réseau/IP fraîche uniquement si l'utilisateur l'a activée ;
+5. la dernière coordonnée mémorisée issue d'une source légitime, quel que soit son âge ;
+6. `position indisponible` seulement si aucune source exploitable n'a jamais fourni d'information.
 
 Chaque coordonnée conserve son ancienneté. Une estimation réseau reste explicitement présentée comme approximative. Les coordonnées du lieu de repli de la protection ciblée restent séparées de ce resolver et ne sont utilisées que pour le contact concerné.
+
+### Localisation approximative par antenne (expérimentale)
+
+Dans **Réglages → Réponse et carte**, ouvrez le téléchargement OpenCellID, choisissez un export pays récent (MCC 208 pour la France ; un compte/token OpenCellID peut être nécessaire), puis importez le CSV ou CSV.GZ. La recherche est locale et utilise la technologie radio, MCC, MNC, LAC/TAC et CID de la cellule enregistrée. Elle n'envoie aucun identifiant cellulaire à un service externe. Le bouton « Localiser l'antenne active » permet d'ouvrir son emplacement estimé dans OpenStreetMap ; seul cet affichage cartographique volontaire exige Internet.
+
+L'import active le repli du resolver commun, avant IP et mémoire. Supprimer la base arrête les nouvelles estimations cellulaires ; une ancienne coordonnée mémorisée demeure étiquetée et datée. Les données ne sont pas incluses dans l'APK ni dans la sauvegarde. Android peut refuser l'accès aux identifiants si la localisation est désactivée ; dans ce cas VeVak continue avec ses autres sources. Une cellule n'est pas une position GPS.
+
+Données [OpenCellID](https://opencellid.org) sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ; filtrage des lignes et rayon indicatif ajusté.
 
 ### Mémoire périodique optionnelle, sans trajet
 
@@ -139,7 +148,7 @@ VeVak is an open-source Android application for limited, explicitly authorised l
 ### 0.3.15 highlights
 
 - A configured phrase may appear inside a longer SMS; matching remains case-insensitive and typography-normalised.
-- Normal requests, manual sharing and local emergency use the same canonical resolver: Android location → trusted place → opt-in network/IP estimate → latest remembered coordinate → unavailable.
+- Normal requests, manual sharing and local emergency use the same canonical resolver: Android location → trusted place → optional imported offline cell estimate → opt-in network/IP estimate → latest remembered coordinate → unavailable.
 - Automatic SMS replies remain notification-free. `POST_NOTIFICATIONS` exists only for the owner's optional temporary emergency-feedback notification; refusing it never blocks SMS replies or emergency dispatch.
 - Fresh setup preselects the recommended single-slot last-position refresh (30 minutes by default; 15/30/60-minute targets). The owner can uncheck it during setup or turn it off in Safety. This preference does not grant Android background-location access: that separate permission requires explicit approval and can be refused without blocking SMS replies. The scheduler runs only after setup is complete, while a contact authorisation is active and Android background access or the separately enabled network/IP estimate is available. Restart-after-boot is recommended by default when refresh is enabled and can be turned off. There is no route/history.
 - Optional additional settings are protected by a local password. The password itself is never stored; only a salted PBKDF2 verifier remains in app-private storage. Once configured, it is also required before configuration export, restore or reset.
