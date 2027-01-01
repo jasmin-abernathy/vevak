@@ -21,6 +21,7 @@ internal interface PositionSources {
     fun isSystemLocationEnabled(): Boolean
     suspend fun fresh(policy: LocationRequestPolicy): VeVakLocationSnapshot?
     fun matchesTrustedPlace(settings: VeVakSettings): Boolean
+    suspend fun cellular(): VeVakLocationSnapshot? = null
     suspend fun approximate(): VeVakLocationSnapshot?
     suspend fun remember(location: VeVakLocationSnapshot)
     suspend fun cached(): VeVakLocationSnapshot?
@@ -37,10 +38,11 @@ internal interface PositionSources {
  * Normal resolution order:
  * 1. while Android location is currently usable, try a recent/current local device point;
  * 2. recognise the configured trusted place if the current network matches;
- * 3. if explicitly enabled, request a fresh coarse IP/network estimate and remember it;
- * 4. return the newest coordinate-bearing point VeVak/Android already knows, whatever its source
+ * 3. if a local dataset is available and enabled, look up a recent registered serving cell;
+ * 4. if explicitly enabled, request a fresh coarse IP/network estimate and remember it;
+ * 5. return the newest coordinate-bearing point VeVak/Android already knows, whatever its source
  *    or age, with that age made explicit in the SMS;
- * 5. unavailable only when no source has ever produced usable information.
+ * 6. unavailable only when no source has ever produced usable information.
  *
  * Explicit manual sharing and local emergency use this same canonical resolver. The duress/protection path deliberately bypasses this resolver in SmsRequestHandler.
  */
@@ -66,6 +68,12 @@ class VeVakPositionResolver internal constructor(private val sources: PositionSo
             return VeVakPositionResolution.KnownPlace(settings.trustedPlaceLabel.trim().ifBlank { "Maison" })
         }
 
+        // Use the optional offline reference index (bundled or imported), unless disabled.
+        locationAttempt { sources.cellular() }.getOrNull()?.let { cell ->
+            locationAttempt { sources.remember(cell) }
+            return VeVakPositionResolution.Coordinates(cell)
+        }
+
         if (settings.allowNetworkApproximation) {
             locationAttempt { sources.approximate() }
                 .getOrNull()
@@ -87,6 +95,8 @@ class VeVakPositionResolver internal constructor(private val sources: PositionSo
 private class AndroidPositionSources(context: Context) : PositionSources {
     private val locationRepository = VeVakLocationRepository(context)
     private val trustedNetworkReader = TrustedNetworkReader(context)
+    private val cellularProvider = com.vevak.app.location.cell.CellularLocationProvider(context)
+    override suspend fun cellular() = cellularProvider.locate()
     private val onlineApproximation = OnlineApproximateLocationProvider()
     private val locationManager = context.getSystemService(LocationManager::class.java)
 

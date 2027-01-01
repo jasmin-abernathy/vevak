@@ -1,0 +1,1 @@
+Offline serving-cell lookup: bundled OpenCellID France (208), UK (234) and USA (310) indexes, independent country imports and updates, OpenStreetMap view and shared SMS fallback.

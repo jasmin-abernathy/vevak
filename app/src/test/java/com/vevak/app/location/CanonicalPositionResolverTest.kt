@@ -58,13 +58,33 @@ class CanonicalPositionResolverTest {
         assertEquals(1, sources.networkCalls)
     }
 
+    @Test fun cellularWinsBeforeIpAndMemoryWithoutGps() = runBlocking {
+        val cell = point.copy(source = LocationSource.CellularApproximation, ageMillis = 1000)
+        val sources = FakeSources(memory = point, cell = cell)
+        val resolver = VeVakPositionResolver(sources)
+        assertEquals(VeVakPositionResolution.Coordinates(cell), resolver.resolve(settings.copy(allowNetworkApproximation = true)))
+        assertEquals(0, sources.networkCalls)
+        assertEquals(cell, sources.memory)
+        assertTrue(cell.isApproximateNetworkEstimate())
+        assertFalse(RememberedLocationPolicy.isRealLocal(cell))
+    }
+
+    @Test fun recognizedHomeDoesNotConsultCellular() = runBlocking {
+        val sources = FakeSources(home = true)
+        VeVakPositionResolver(sources).resolve(settings)
+        assertEquals(0, sources.cellCalls)
+    }
+
     private class FakeSources(
         var home: Boolean = false,
         var memory: VeVakLocationSnapshot? = null,
-        val homeFailure: Exception? = null
+        val homeFailure: Exception? = null,
+        val cell: VeVakLocationSnapshot? = null
     ) : PositionSources {
         var cacheReads = 0
         var networkCalls = 0
+        var cellCalls = 0
+        override suspend fun cellular(): VeVakLocationSnapshot? { cellCalls++; return cell }
         override fun isSystemLocationEnabled() = false
         override suspend fun fresh(policy: LocationRequestPolicy): VeVakLocationSnapshot? = error("GPS disabled")
         override fun matchesTrustedPlace(settings: VeVakSettings): Boolean {

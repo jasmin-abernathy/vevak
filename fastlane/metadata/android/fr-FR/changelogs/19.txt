@@ -1,0 +1,1 @@
+Localisation hors ligne par cellule active : bases OpenCellID France (208), Royaume-Uni (234) et États-Unis (310) embarquées, import et mise à jour par pays, carte OpenStreetMap et repli SMS partagé.

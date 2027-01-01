@@ -480,6 +480,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun reset() {
         viewModelScope.launch(Dispatchers.IO) {
             if (!authorizeConfigurationTransfer()) return@launch
+            com.vevak.app.location.cell.LocalCellIndex(getApplication<Application>()).reset()
             settingsRepository.reset()
             runtimeRepository.reset()
             auditRepository.clear()
@@ -611,7 +612,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val summary = when (result) {
                 is VeVakPositionResolution.KnownPlace -> "Lieu reconnu : ${result.label}. Aucune géolocalisation n'a été lancée."
                 is VeVakPositionResolution.Coordinates -> if (result.location.isApproximateNetworkEstimate()) {
-                    "Estimation réseau obtenue via l'adresse IP (${result.location.accuracyLabel()}). Ce n'est pas une position GPS."
+                    "Estimation via ${result.location.source.label} (${result.location.accuracyLabel()}). Ce n'est pas une position GPS."
                 } else {
                     "Position obtenue via ${result.location.source.label}, ${result.location.ageLabel()}, précision ${result.location.accuracyLabel()}."
                 }

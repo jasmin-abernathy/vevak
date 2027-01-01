@@ -1,0 +1,6 @@
+The bundled MCC 208, 234 and 310 reference data originates from OpenCellID (https://opencellid.org).
+OpenCellID datasets and the adapted index are licensed CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/
+The VeVak index filters weak, invalid and stale records, selects columns, and deduplicates
+by the full radio identity; the displayed radius is indicative and adjusted to at least 500 m.
+The packaged dataset, if present, is separate from the GPL-licensed application code.

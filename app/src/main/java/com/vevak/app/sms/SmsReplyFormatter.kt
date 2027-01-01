@@ -168,7 +168,9 @@ object SmsReplyFormatter {
         val accuracy = location.accuracyMeters
         append("\nDernière zone connue : ")
         append(location.ageLabel())
-        append("\nEstimation via le réseau — pas une position exacte.")
+        if (location.source == com.vevak.app.location.LocationSource.CellularApproximation) {
+            append("\nEstimation par antenne (pas GPS). OpenCellID https://opencellid.org · CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/")
+        } else append("\nEstimation via le réseau — pas une position exacte.")
         if (settings.includeAccuracy) {
             if (accuracy != null && accuracy > VERY_COARSE_NETWORK_RADIUS_METERS) {
                 append("\nPrécision faible : la zone peut s'étendre sur ")

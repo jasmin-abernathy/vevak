@@ -111,6 +111,7 @@ class VeVakLocationRepository(context: Context) {
         candidates.filterNotNull().minByOrNull { it.ageMillis }
 
     private suspend fun enrich(location: VeVakLocationSnapshot): VeVakLocationSnapshot {
+        if (location.source == LocationSource.CellularApproximation) return location
         val address = reverseGeocoder.resolve(location) ?: return location
         return location.copy(address = address)
     }
