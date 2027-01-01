@@ -1,6 +1,6 @@
 # Deliberate beta release trigger
 
-Current requested beta: `0.3.15` (`versionCode 18`) — FOSS build for real-device tests and F-Droid readiness, including the current SMS/location privacy, safety and permission behaviour.
+Current requested beta: `0.3.16` (`versionCode 19`) — FOSS build for real-device tests, with 820,049 bundled OpenCellID reference cells (MCC 208, 234, 310), local serving-cell lookup and the SMS fallback. Requested 2027-01-01.
 
 This trigger records the explicit request to provide the FOSS APK corresponding to the currently validated source.
 
