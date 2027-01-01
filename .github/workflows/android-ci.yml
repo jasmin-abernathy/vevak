@@ -85,7 +85,7 @@ jobs:
           python3 scripts/verify-foss-boundary.py
           python3 scripts/verify-ecodesign-boundaries.py
           python3 scripts/check-sensitive-logs.py
-          python3 scripts/check-cell-index.py
+          python3 scripts/check-cell-index.py --require
           python3 scripts/test-cell-index.py
           python3 scripts/verify-play-release-source.py
 

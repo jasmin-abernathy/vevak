@@ -17,4 +17,4 @@ dans `app/src/main/assets/cells/` sont sous [CC BY-SA 4.0](https://creativecommo
 distincte de la GPL du code de VeVak. L'index sélectionne les colonnes utiles, filtre les
 enregistrements invalides, insuffisamment observés ou anciens, et déduplique les identités radio.
 Le rayon d'affichage est indicatif, ajusté à 500 m minimum. La provenance et l'empreinte
-de la base embarquée figurent dans `208.json` lorsqu'elle est disponible.
+de la base embarquée figurent dans les manifestes `208.json`, `234.json` et `310.json`.

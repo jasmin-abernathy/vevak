@@ -23,17 +23,23 @@ internal class LocalCellIndex(private val context: Context) {
     private val preferences = context.getSharedPreferences("cellular_index", Context.MODE_PRIVATE)
     private fun countryFile(mcc: Int) = File(directory, "opencellid-$mcc.sqlite")
     private val legacy = File(directory, "opencellid.sqlite")
-    private val assetName: String? by lazy {
-        runCatching { context.assets.list("cells")?.singleOrNull { BUNDLED_PATTERN.matches(it) } }.getOrNull()
+    private val assetsByMcc: Map<Int, String> by lazy {
+        runCatching {
+            context.assets.list("cells").orEmpty().filter { BUNDLED_PATTERN.matches(it) }
+                .groupBy { it.take(3).toInt() }.mapNotNull { (mcc, names) ->
+                    names.singleOrNull()?.let { mcc to it }
+                }.toMap()
+        }.getOrDefault(emptyMap())
     }
 
-    fun bundledFrance() = assetName != null
+    fun bundledCountries() = assetsByMcc.keys.sorted()
+    fun bundledFrance() = assetsByMcc.containsKey(208)
     fun enabled() = preferences.getBoolean("enabled", true)
     fun setEnabled(enabled: Boolean) { preferences.edit().putBoolean("enabled", enabled).apply() }
     fun importedCountries(): List<Int> = directory.listFiles().orEmpty().mapNotNull { file ->
         IMPORTED_PATTERN.matchEntire(file.name)?.groupValues?.get(1)?.toIntOrNull()
     }.sorted()
-    fun installed() = bundledFrance() || importedCountries().isNotEmpty() || legacy.isFile
+    fun installed() = assetsByMcc.isNotEmpty() || importedCountries().isNotEmpty() || legacy.isFile
 
     suspend fun remove() = withContext(Dispatchers.IO) {
         val files = importedCountries().map(::countryFile) + legacy
@@ -47,12 +53,12 @@ internal class LocalCellIndex(private val context: Context) {
 
     // The compressed, immutable asset is signed as part of the APK. Extract a verified copy once,
     // off the main thread. The SHA in its filename changes when the bundled snapshot is updated.
-    suspend fun prepareBundledFrance() = withContext(Dispatchers.IO) { bundledFile() != null }
+    suspend fun prepareBundledFrance() = withContext(Dispatchers.IO) { bundledFile(208) != null }
 
-    private fun bundledFile(): File? = synchronized(BUNDLE_LOCK) {
-        val name = assetName ?: return@synchronized null
-        val digestHex = BUNDLED_PATTERN.matchEntire(name)!!.groupValues[1]
-        val destination = File(directory, "cells-bundled-208-$digestHex.sqlite")
+    private fun bundledFile(mcc: Int): File? = synchronized(BUNDLE_LOCK) {
+        val name = assetsByMcc[mcc] ?: return@synchronized null
+        val digestHex = BUNDLED_PATTERN.matchEntire(name)!!.groupValues[2]
+        val destination = File(directory, "cells-bundled-$mcc-$digestHex.sqlite")
         if (destination.isFile) return@synchronized destination
         runCatching {
             val tmp = File.createTempFile("cells-bundle-", ".tmp", directory)
@@ -78,7 +84,7 @@ internal class LocalCellIndex(private val context: Context) {
                 check(digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) } == digestHex)
                 check(tmp.renameTo(destination))
                 directory.listFiles().orEmpty().filter {
-                    it != destination && it.name.startsWith("cells-bundled-208-") && it.name.endsWith(".sqlite")
+                    it != destination && it.name.startsWith("cells-bundled-$mcc-") && it.name.endsWith(".sqlite")
                 }.forEach { it.delete() }
                 destination
             } finally { tmp.delete() }
@@ -87,7 +93,7 @@ internal class LocalCellIndex(private val context: Context) {
 
     private companion object {
         val BUNDLE_LOCK = Any()
-        val BUNDLED_PATTERN = Regex("208-([a-f0-9]{64})[.]sqlite[.]gz")
+        val BUNDLED_PATTERN = Regex("([0-9]{3})-([a-f0-9]{64})[.]sqlite[.]gz")
         val IMPORTED_PATTERN = Regex("opencellid-([0-9]{3})[.]sqlite")
     }
 
@@ -147,11 +153,11 @@ internal class LocalCellIndex(private val context: Context) {
     fun lookup(key: CellKey): CellRecord? {
         if (!enabled() || !key.valid()) return null
         // An imported full country snapshot supersedes the bundled snapshot for that country.
-        // Never mix old and new France rows once the user has installed an update.
+        // Never mix old and new rows once the user has installed an update.
         val imported = countryFile(key.mcc)
         if (imported.isFile) return lookupIn(imported, key)
         val old = if (legacy.isFile) lookupIn(legacy, key) else null
-        return old ?: if (key.mcc == 208) bundledFile()?.let { lookupIn(it, key) } else null
+        return old ?: bundledFile(key.mcc)?.let { lookupIn(it, key) }
     }
 
     private fun lookupIn(file: File, key: CellKey): CellRecord? {

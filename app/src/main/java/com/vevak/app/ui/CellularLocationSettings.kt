@@ -62,6 +62,14 @@ internal fun CellularLocationSettings() {
     Text("Localisation par antenne (hors ligne)")
     Text(if (index.bundledFrance()) "France (MCC 208) incluse dans l’application. Aucun téléchargement initial nécessaire."
         else "Cette compilation ne contient pas encore la base France. Un import local est nécessaire.")
+    if (index.bundledCountries().isNotEmpty()) Text("Bases embarquées : " + index.bundledCountries().joinToString { mcc ->
+        when (mcc) {
+            208 -> "France (208)"
+            234, 235 -> "Royaume-Uni ($mcc)"
+            in 310..316 -> "États-Unis ($mcc)"
+            else -> "MCC $mcc"
+        }
+    })
     if (countries.isNotEmpty()) Text("Bases importées ou actualisées : MCC " + countries.joinToString())
     Row(verticalAlignment = Alignment.CenterVertically) {
         Switch(checked = enabled, enabled = !busy, onCheckedChange = {
@@ -107,7 +115,7 @@ internal fun CellularLocationSettings() {
                         installed = index.installed()
                         countries = index.importedCountries()
                         result = null
-                        message = "Bases importées supprimées. La base France intégrée reste disponible si elle est livrée dans l’APK."
+                        message = "Bases importées supprimées. Les bases intégrées restent disponibles."
                     } else message = "Suppression impossible."
                 } finally { busy = false }
             }

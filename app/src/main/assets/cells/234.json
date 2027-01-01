@@ -1,0 +1,15 @@
+{
+  "dataset": "OpenCellID MCC 234",
+  "mcc": 234,
+  "source": "https://opencellid.org/downloads",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "changes": "Filtered invalid, stale and weak records; indexed selected source columns; deduplicated by full radio identity.",
+  "asset": "234-86aa7ee550baaf63ab1acdaaa71a6c92fa18c6aa791e6ff06e1f35d377743d86.sqlite.gz",
+  "sha256_uncompressed": "86aa7ee550baaf63ab1acdaaa71a6c92fa18c6aa791e6ff06e1f35d377743d86",
+  "rows": 116012,
+  "oldest_observation_epoch": 1751485801,
+  "newest_observation_epoch": 1798761107,
+  "selection_epoch": 1798832097,
+  "compressed_bytes": 1964654,
+  "uncompressed_bytes": 5685248
+}

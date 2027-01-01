@@ -29,4 +29,7 @@ with tempfile.TemporaryDirectory() as work:
     else:
         raise AssertionError("foreign MCC accepted")
     assert (output / meta["asset"]).exists()
+    us = builder.build(source, output, 1700000200, 310)
+    assert us["rows"] == 1 and (output / meta["asset"]).exists()
+    subprocess.run([sys.executable, str(HERE / "check-cell-index.py"), "--require", "--directory", str(output)], check=True)
 print("Cell-index synthetic tests passed (no production asset generated).")
