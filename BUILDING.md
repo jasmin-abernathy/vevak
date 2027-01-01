@@ -104,3 +104,28 @@ Examples include:
 ## Release note
 
 A successful desktop/CI build does not prove that SMS reception/reply, trusted-Wi-Fi continuity, remembered-location fallback, one-slot background refresh, boot re-scheduling, pinned-shortcut cancellation or dual-SIM behaviour works on a real device. These paths still require physical-device tests before a stable public release.
+
+
+## France offline cell reference dataset (MCC 208)
+
+The application is prepared to use the immutable OpenCellID France asset, but the
+actual export is not yet committed. Do not claim preinstalled France coverage until
+the strict check below passes. Obtain a full country export (not a daily delta) from
+https://opencellid.org/downloads with your own access token. Keep the token and raw
+download outside Git; no token is needed by VeVak or the app builder.
+
+```sh
+python3 scripts/build-cell-index.py /path/to/208.csv.gz
+python3 scripts/check-cell-index.py --require
+python3 scripts/test-cell-index.py
+```
+
+Commit the generated `app/src/main/assets/cells/208-<sha256>.sqlite.gz` and
+`208.json` alongside the existing NOTICE. The APK contains the compressed index;
+on first launch or first matching lookup VeVak extracts a SHA-256 verified copy
+into the app-private no-backup directory. Both flavors use the same local dataset.
+A country file imported by the user overrides the bundled country without touching
+other countries. To reproduce the filtering cut-off, rerun with the
+`--as-of` epoch recorded in the source manifest. Update the source snapshot
+regularly: rows older than 548 days are rejected at runtime. All derived reference
+data remains licensed CC BY-SA 4.0. No build-time network access is required.

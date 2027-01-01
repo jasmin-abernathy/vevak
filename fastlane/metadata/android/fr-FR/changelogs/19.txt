@@ -1,0 +1,1 @@
+Localisation approximative hors ligne par cellule active : import de bases pays OpenCellID, préparation de la base France intégrée, lien OpenStreetMap et repli SMS partagé.

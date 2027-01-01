@@ -8,3 +8,13 @@
 | Google Play services Location | `play` uniquement | conditions Google applicables | localisation fusionnée |
 
 La variante `foss` ne doit pas résoudre ni embarquer Google Play Services. Vérifier les dépendances transitives à chaque mise à jour.
+
+
+## Données cartographiques cellulaires
+
+Les données [OpenCellID](https://opencellid.org) et l'index dérivé distribué éventuellement
+dans `app/src/main/assets/cells/` sont sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
+distincte de la GPL du code de VeVak. L'index sélectionne les colonnes utiles, filtre les
+enregistrements invalides, insuffisamment observés ou anciens, et déduplique les identités radio.
+Le rayon d'affichage est indicatif, ajusté à 500 m minimum. La provenance et l'empreinte
+de la base embarquée figurent dans `208.json` lorsqu'elle est disponible.

@@ -480,7 +480,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun reset() {
         viewModelScope.launch(Dispatchers.IO) {
             if (!authorizeConfigurationTransfer()) return@launch
-            com.vevak.app.location.cell.LocalCellIndex(getApplication<Application>()).remove()
+            com.vevak.app.location.cell.LocalCellIndex(getApplication<Application>()).reset()
             settingsRepository.reset()
             runtimeRepository.reset()
             auditRepository.clear()

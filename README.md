@@ -32,7 +32,7 @@ Pour une demande normale et autorisée, un partage manuel ou une urgence locale,
 
 1. une position Android récente/actuelle si Android peut en fournir une ;
 2. un lieu de confiance reconnu comme `Maison` ;
-3. une estimation cellulaire hors ligne si une base OpenCellID locale a été importée et si Android fournit une cellule active récente ;
+3. une estimation cellulaire hors ligne si une base OpenCellID locale est disponible, que le repli est activé et qu'Android fournit une cellule active récente ;
 4. une estimation réseau/IP fraîche uniquement si l'utilisateur l'a activée ;
 5. la dernière coordonnée mémorisée issue d'une source légitime, quel que soit son âge ;
 6. `position indisponible` seulement si aucune source exploitable n'a jamais fourni d'information.
@@ -41,9 +41,11 @@ Chaque coordonnée conserve son ancienneté. Une estimation réseau reste explic
 
 ### Localisation approximative par antenne (expérimentale)
 
-Dans **Réglages → Réponse et carte**, ouvrez le téléchargement OpenCellID, choisissez un export pays récent (MCC 208 pour la France ; un compte/token OpenCellID peut être nécessaire), puis importez le CSV ou CSV.GZ. La recherche est locale et utilise la technologie radio, MCC, MNC, LAC/TAC et CID de la cellule enregistrée. Elle n'envoie aucun identifiant cellulaire à un service externe. Le bouton « Localiser l'antenne active » permet d'ouvrir son emplacement estimé dans OpenStreetMap ; seul cet affichage cartographique volontaire exige Internet.
+VeVak est prévu pour embarquer directement un index SQLite compressé de la France (MCC 208), activé par défaut. Le déploiement de cette base réelle est en attente d'un export officiel OpenCellID ; une compilation sans cet export signale explicitement que la base n'est pas incluse. Aucun jeu de données synthétique n'est livré.
 
-L'import active le repli du resolver commun, avant IP et mémoire. Supprimer la base arrête les nouvelles estimations cellulaires ; une ancienne coordonnée mémorisée demeure étiquetée et datée. Les données ne sont pas incluses dans l'APK ni dans la sauvegarde. Android peut refuser l'accès aux identifiants si la localisation est désactivée ; dans ce cas VeVak continue avec ses autres sources. Une cellule n'est pas une position GPS.
+Dans **Réglages → Réponse et carte**, vous pouvez désactiver le repli cellulaire, ajouter d'autres pays, ou actualiser la France sans réinstaller l'application. Choisissez un export pays complet CSV ou CSV.GZ sur OpenCellID (un compte/token OpenCellID peut être nécessaire au téléchargement des données). Une importation remplace seulement la base du pays concerné. Supprimer les importations restaure la base France incluse si elle est disponible. La recherche est locale et utilise la technologie radio, MCC, MNC, LAC/TAC et CID de la cellule enregistrée. Elle n'envoie aucun identifiant cellulaire à un service externe. Le bouton « Localiser l'antenne active » permet d'ouvrir son emplacement estimé dans OpenStreetMap ; seul cet affichage cartographique volontaire exige Internet.
+
+Le repli du resolver commun est placé avant IP et mémoire. Une ancienne coordonnée mémorisée reste étiquetée et datée. Les bases locales et les positions ne sont pas incluses dans les sauvegardes. Android peut refuser l'accès aux identifiants si la localisation est désactivée ; dans ce cas VeVak continue avec ses autres sources. Une cellule n'est pas une position GPS.
 
 Données [OpenCellID](https://opencellid.org) sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ; filtrage des lignes et rayon indicatif ajusté.
 

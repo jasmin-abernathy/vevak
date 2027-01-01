@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,6 +32,8 @@ internal fun CellularLocationSettings() {
     val scope = rememberCoroutineScope()
     val index = remember { LocalCellIndex(context.applicationContext) }
     var installed by remember { mutableStateOf(index.installed()) }
+    var enabled by remember { mutableStateOf(index.enabled()) }
+    var countries by remember { mutableStateOf(index.importedCountries()) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<VeVakLocationSnapshot?>(null) }
@@ -44,7 +49,8 @@ internal fun CellularLocationSettings() {
                 try {
                     val count = index.importDataset(uri)
                     installed = index.installed()
-                    message = "Base importée : $count lignes exploitables. Repli cellulaire activé."
+                    countries = index.importedCountries()
+                    message = "Base importée : $count lignes exploitables."
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
@@ -54,14 +60,25 @@ internal fun CellularLocationSettings() {
         }
     }
     Text("Localisation par antenne (hors ligne)")
-    Text("Importez un export pays OpenCellID (par exemple MCC 208 pour la France). L'import active le repli cellulaire avant l'estimation IP. Aucun identifiant relevé n'est envoyé à OpenCellID.")
-    OutlinedButton(onClick = { open("https://opencellid.org/downloads.php") }, modifier = Modifier.fillMaxWidth(), enabled = !busy) {
+    Text(if (index.bundledFrance()) "France (MCC 208) incluse dans l’application. Aucun téléchargement initial nécessaire."
+        else "Cette compilation ne contient pas encore la base France. Un import local est nécessaire.")
+    if (countries.isNotEmpty()) Text("Bases importées ou actualisées : MCC " + countries.joinToString())
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Switch(checked = enabled, enabled = !busy, onCheckedChange = {
+            index.setEnabled(it)
+            enabled = it
+            result = null
+        })
+        Text("Utiliser les antennes comme repli hors ligne")
+    }
+    Text("Ajoutez ou actualisez un pays avec son export complet OpenCellID CSV/GZ. Les autres pays sont conservés. Aucun identifiant radio n’est envoyé.")
+    OutlinedButton(onClick = { open("https://opencellid.org/downloads") }, modifier = Modifier.fillMaxWidth(), enabled = !busy) {
         Text("Télécharger une base OpenCellID")
     }
     Button(onClick = { picker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth(), enabled = !busy) {
         Text(if (busy) "Traitement en cours…" else if (installed) "Actualiser la base CSV / GZ" else "Importer la base CSV / GZ")
     }
-    Text(if (installed) "Base locale installée · repli actif" else "Aucune base locale · repli inactif")
+    Text(if (installed && enabled) "Base locale disponible · repli actif" else "Repli cellulaire inactif")
     if (installed) {
         OutlinedButton(onClick = {
             busy = true
@@ -72,7 +89,7 @@ internal fun CellularLocationSettings() {
                     message = if (result == null) "Aucune cellule active récente et connue. Vérifiez la permission de localisation et la couverture de la base." else null
                 } finally { busy = false }
             }
-        }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Localiser l'antenne active") }
+        }, enabled = !busy && enabled, modifier = Modifier.fillMaxWidth()) { Text("Localiser l'antenne active") }
         result?.let { cell ->
             Text("Position estimée de l'antenne, pas du téléphone. Rayon indicatif : ${cell.accuracyLabel()} · observation ${cell.ageLabel()}.")
             OutlinedButton(onClick = {
@@ -87,13 +104,14 @@ internal fun CellularLocationSettings() {
             scope.launch {
                 try {
                     if (index.remove()) {
-                        installed = false
+                        installed = index.installed()
+                        countries = index.importedCountries()
                         result = null
-                        message = "Base supprimée. Aucune nouvelle estimation cellulaire ; la dernière position mémorisée reste disponible."
+                        message = "Bases importées supprimées. La base France intégrée reste disponible si elle est livrée dans l’APK."
                     } else message = "Suppression impossible."
                 } finally { busy = false }
             }
-        }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Supprimer la base et désactiver") }
+        }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Supprimer les bases importées") }
     }
     message?.let { Text(it) }
     Text("Données OpenCellID · CC BY-SA 4.0. Lignes filtrées selon la qualité, rayon indicatif ajusté.")

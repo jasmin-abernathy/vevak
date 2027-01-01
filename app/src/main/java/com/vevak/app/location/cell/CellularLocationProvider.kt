@@ -21,7 +21,7 @@ internal class CellularLocationProvider(private val context: Context) {
     private val index = LocalCellIndex(context)
     @Suppress("MissingPermission", "DEPRECATION")
     suspend fun locate(): VeVakLocationSnapshot? = withContext(Dispatchers.IO) {
-        if (!index.installed() || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
+        if (!index.enabled() || !index.installed() || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
             != PackageManager.PERMISSION_GRANTED) return@withContext null
         val telephony = context.getSystemService(TelephonyManager::class.java) ?: return@withContext null
         val cells = runCatching { telephony.allCellInfo.orEmpty() }.getOrDefault(emptyList())

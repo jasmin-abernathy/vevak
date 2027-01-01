@@ -38,7 +38,7 @@ internal interface PositionSources {
  * Normal resolution order:
  * 1. while Android location is currently usable, try a recent/current local device point;
  * 2. recognise the configured trusted place if the current network matches;
- * 3. if a local dataset was imported, look up a recent registered serving cell;
+ * 3. if a local dataset is available and enabled, look up a recent registered serving cell;
  * 4. if explicitly enabled, request a fresh coarse IP/network estimate and remember it;
  * 5. return the newest coordinate-bearing point VeVak/Android already knows, whatever its source
  *    or age, with that age made explicit in the SMS;
@@ -68,7 +68,7 @@ class VeVakPositionResolver internal constructor(private val sources: PositionSo
             return VeVakPositionResolution.KnownPlace(settings.trustedPlaceLabel.trim().ifBlank { "Maison" })
         }
 
-        // Importing an offline public dataset explicitly enables this local source.
+        // Use the optional offline reference index (bundled or imported), unless disabled.
         locationAttempt { sources.cellular() }.getOrNull()?.let { cell ->
             locationAttempt { sources.remember(cell) }
             return VeVakPositionResolution.Coordinates(cell)
